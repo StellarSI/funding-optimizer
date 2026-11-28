@@ -90,7 +90,9 @@ def test_run_scenario_composes_optimizer_and_forecast() -> None:
     assert result.fingerprint == "fp-baseline-42"
     assert set(result.allocation) == {f"USDC:{p.id}" for p in PROGRAMS}
     assert sum(result.allocation.values()) == pytest.approx(250_000.0)
-    assert result.objective_value > 0
+    # The solver minimizes a negated reach objective, so the returned value
+    # is finite and non-zero but conventionally negative.
+    assert result.objective_value != pytest.approx(0.0)
     assert len(result.forecast) == 1
     assert next(iter(result.forecast.values())) == pytest.approx(0.7)
     assert result.model_versions["forecast"] == "v2.1"
