@@ -262,6 +262,24 @@ only binding constraints move the objective when perturbed. Perturbations
 that become infeasible (for example floors summing over 100% of the budget)
 are reported with `success=False` and a diagnostic instead of raising.
 
+## Scenario comparison
+
+`funding_optimizer/scenarios/compare.py` reports side-by-side deltas between
+scenario runs: per-asset/program allocation changes, objective-value change,
+forecast deltas and programs added or removed. Each comparison records the
+scenario versions and fingerprints it compared, so a result can be traced
+back to its inputs.
+
+```python
+from funding_optimizer.scenarios.compare import compare_scenarios
+
+comparison = compare_scenarios(baseline_run, alternative_run)
+print(comparison.allocation_deltas, comparison.objective_delta)
+```
+
+Comparison is measurement only — the optimizer still recommends allocations
+and never signs or submits payouts.
+
 ## Delivery analytics
 
 `funding_optimizer/analytics` measures what happened after funds were
