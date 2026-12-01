@@ -264,6 +264,22 @@ are reported with `success=False` and a diagnostic instead of raising.
 
 ## Scenario simulation
 
+`funding_optimizer/scenarios/runner.py` runs a validated scenario document
+through the existing optimizer and cash-out-rate forecast services instead of
+duplicating them:
+
+```python
+from funding_optimizer.scenarios.runner import run_scenario
+
+result = run_scenario(scenario, programs, region_floors)
+print(result.allocation, result.objective_value, result.fingerprint)
+```
+
+Multi-asset budgets are solved once per asset and keys are prefixed with the
+asset code, so amounts are never summed across assets. A `ForecastInput`
+dataset/horizon can be supplied for the forecast leg. Runs are deterministic:
+the same document, programs and seed produce the same result. The optimizer
+still only recommends allocations — it never signs or submits payouts.
 Scenarios are versioned, validated documents under
 `funding_optimizer/scenarios`. They capture a budget, assumptions and the
 model versions a forecast came from, and never execute a solve:
