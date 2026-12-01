@@ -303,6 +303,15 @@ Validation rejects unsupported versions, malformed budgets, non-scalar
 assumptions and unknown fields. The optimizer still only recommends
 allocations — it never signs or submits payouts.
 
+## Monte Carlo delivery simulation
+
+`funding_optimizer/scenarios/monte_carlo.py` runs a seeded Monte Carlo
+delivery simulation by perturbing a scenario's cash-out-rate assumption and
+rerunning the deterministic scenario runner (#43) for each trial. It reports
+the distribution of objective values (p10/p50/p90), mean cash-out rate and a
+per-trial breakdown. The RNG is seeded once, so identical inputs reproduce
+identical results. The optimizer still only recommends allocations.
+
 ## Delivery analytics
 
 `funding_optimizer/analytics` measures what happened after funds were
