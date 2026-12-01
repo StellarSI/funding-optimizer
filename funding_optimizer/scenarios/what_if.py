@@ -60,7 +60,12 @@ class ScheduleShift:
     phases: Sequence[BudgetPhase]
 
     def __post_init__(self) -> None:
-        schedule = BudgetSchedule(self.phases)
+        if not self.phases:
+            raise WhatIfError("ScheduleShift requires at least one phase")
+        try:
+            schedule = BudgetSchedule(self.phases)
+        except (TypeError, ValueError) as exc:
+            raise WhatIfError(f"invalid schedule shift: {exc}") from exc
         object.__setattr__(self, "phases", tuple(schedule.phases))
 
     @property
