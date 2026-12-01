@@ -155,11 +155,14 @@ def simulate_delivery(
     spread = float(cashout_spread)
     if not isfinite(spread) or spread < 0 or spread > 1:
         raise MonteCarloError("cashout_spread must be in [0, 1]")
+    if not all(
+        hasattr(scenario, field)
+        for field in ("id", "name", "version", "budget", "seed", "assumptions", "with_assumptions")
+    ):
+        raise MonteCarloError("scenario must implement the perturbed scenario contract")
     run_seed = scenario.seed if seed is None else seed
     if not isinstance(run_seed, int) or isinstance(run_seed, bool) or run_seed < 0:
         raise MonteCarloError("seed must be a non-negative integer")
-    if not hasattr(scenario, "with_assumptions"):
-        raise MonteCarloError("scenario must support with_assumptions()")
 
     base_rate = scenario.assumptions.get("cashout_rate", 0.8)
     if not isinstance(base_rate, (int, float)) or isinstance(base_rate, bool):
