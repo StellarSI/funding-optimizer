@@ -329,6 +329,17 @@ the distribution of objective values (p10/p50/p90), mean cash-out rate and a
 per-trial breakdown. The RNG is seeded once, so identical inputs reproduce
 identical results. The optimizer still only recommends allocations.
 
+## On-chain provenance
+
+`funding_optimizer/reporting/provenance.py` links report allocation lines to
+Stellar transaction hashes. `link_allocations(report, evidence)` returns an
+export with a validated 64-character hex hash per allocation, the report's
+fingerprint/model versions/provenance, and an explicit list of unlinked
+allocations. PII and secret keys are rejected at every nesting level.
+
+The optimizer still only recommends allocations — it never signs or submits
+payouts.
+
 ## Delivery analytics
 
 `funding_optimizer/analytics` measures what happened after funds were
