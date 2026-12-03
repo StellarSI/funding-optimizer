@@ -329,6 +329,23 @@ the distribution of objective values (p10/p50/p90), mean cash-out rate and a
 per-trial breakdown. The RNG is seeded once, so identical inputs reproduce
 identical results. The optimizer still only recommends allocations.
 
+## Impact reporting
+
+`funding_optimizer/reporting/schema.py` defines a versioned, validated impact
+report document that carries allocations, assumptions, model versions and
+on-chain evidence. Validation rejects unknown fields and forbidden PII/secret
+keys, and `fingerprint()` gives each report a stable identity.
+
+```python
+from funding_optimizer.reporting import parse_report
+
+report = parse_report(document)
+print(report.fingerprint(), report.allocations[0].evidence)
+```
+
+Reports describe recommendations only — the optimizer never signs or submits
+payouts.
+
 ## Delivery analytics
 
 `funding_optimizer/analytics` measures what happened after funds were
