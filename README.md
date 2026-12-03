@@ -262,6 +262,23 @@ only binding constraints move the objective when perturbed. Perturbations
 that become infeasible (for example floors summing over 100% of the budget)
 are reported with `success=False` and a diagnostic instead of raising.
 
+## Scenario comparison
+
+`funding_optimizer/scenarios/compare.py` reports side-by-side deltas between
+scenario runs: per-asset/program allocation changes, objective-value change,
+forecast deltas and programs added or removed. Each comparison records the
+scenario versions and fingerprints it compared, so a result can be traced
+back to its inputs.
+
+```python
+from funding_optimizer.scenarios.compare import compare_scenarios
+
+comparison = compare_scenarios(baseline_run, alternative_run)
+print(comparison.allocation_deltas, comparison.objective_delta)
+```
+
+Comparison is measurement only — the optimizer still recommends allocations
+and never signs or submits payouts.
 ## Scenario simulation
 
 `funding_optimizer/scenarios/runner.py` runs a validated scenario document
@@ -311,6 +328,15 @@ replaces the schedule with an ordered list of budget phases. `run_what_if()`
 runs the variant through the deterministic scenario runner (#43), keeps the
 baseline version/seed/fingerprint and reports the budget multiplier and
 schedule total. The optimizer still only recommends allocations.
+
+## Monte Carlo delivery simulation
+
+`funding_optimizer/scenarios/monte_carlo.py` runs a seeded Monte Carlo
+delivery simulation by perturbing a scenario's cash-out-rate assumption and
+rerunning the deterministic scenario runner (#43) for each trial. It reports
+the distribution of objective values (p10/p50/p90), mean cash-out rate and a
+per-trial breakdown. The RNG is seeded once, so identical inputs reproduce
+identical results. The optimizer still only recommends allocations.
 
 ## Delivery analytics
 
