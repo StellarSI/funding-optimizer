@@ -320,6 +320,15 @@ Validation rejects unsupported versions, malformed budgets, non-scalar
 assumptions and unknown fields. The optimizer still only recommends
 allocations — it never signs or submits payouts.
 
+## What-if shifts
+
+`funding_optimizer/scenarios/what_if.py` builds variant scenario documents
+from a baseline: `BudgetShift` scales every asset, and `ScheduleShift`
+replaces the schedule with an ordered list of budget phases. `run_what_if()`
+runs the variant through the deterministic scenario runner (#43), keeps the
+baseline version/seed/fingerprint and reports the budget multiplier and
+schedule total. The optimizer still only recommends allocations.
+
 ## Monte Carlo delivery simulation
 
 `funding_optimizer/scenarios/monte_carlo.py` runs a seeded Monte Carlo
