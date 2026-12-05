@@ -320,6 +320,15 @@ Validation rejects unsupported versions, malformed budgets, non-scalar
 assumptions and unknown fields. The optimizer still only recommends
 allocations — it never signs or submits payouts.
 
+## What-if shifts
+
+`funding_optimizer/scenarios/what_if.py` builds variant scenario documents
+from a baseline: `BudgetShift` scales every asset, and `ScheduleShift`
+replaces the schedule with an ordered list of budget phases. `run_what_if()`
+runs the variant through the deterministic scenario runner (#43), keeps the
+baseline version/seed/fingerprint and reports the budget multiplier and
+schedule total. The optimizer still only recommends allocations.
+
 ## Monte Carlo delivery simulation
 
 `funding_optimizer/scenarios/monte_carlo.py` runs a seeded Monte Carlo
@@ -329,6 +338,20 @@ the distribution of objective values (p10/p50/p90), mean cash-out rate and a
 per-trial breakdown. The RNG is seeded once, so identical inputs reproduce
 identical results. The optimizer still only recommends allocations.
 
+## Impact reporting
+
+`funding_optimizer/reporting/schema.py` defines a versioned, validated impact
+report document that carries allocations, assumptions, model versions and
+on-chain evidence. Validation rejects unknown fields and forbidden PII/secret
+keys, and `fingerprint()` gives each report a stable identity.
+
+```python
+from funding_optimizer.reporting import parse_report
+
+report = parse_report(document)
+print(report.fingerprint(), report.allocations[0].evidence)
+```
+
 ## On-chain provenance
 
 `funding_optimizer/reporting/provenance.py` links report allocation lines to
@@ -337,7 +360,7 @@ export with a validated 64-character hex hash per allocation, the report's
 fingerprint/model versions/provenance, and an explicit list of unlinked
 allocations. PII and secret keys are rejected at every nesting level.
 
-The optimizer still only recommends allocations — it never signs or submits
+Reports describe recommendations only — the optimizer never signs or submits
 payouts.
 
 ## Delivery analytics
