@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import json
-from typing import cast
+from typing import ClassVar, cast
 
 import pytest
 
@@ -78,13 +78,13 @@ def test_exports_reject_unsafe_reports() -> None:
     # A report whose as_dict() exposes a malformed allocation line must fail
     # in the exporter with a clear error.
     class BrokenReport:
-        id = "broken"
-        version = 1
-        budget = {}
-        allocations = ("not-a-mapping",)
-        assumptions = {}
-        model_versions = {}
-        provenance = {}
+        id: ClassVar[str] = "broken"
+        version: ClassVar[int] = 1
+        budget: ClassVar[dict[str, float]] = {}
+        allocations: ClassVar[tuple[str, ...]] = ("not-a-mapping",)
+        assumptions: ClassVar[dict[str, object]] = {}
+        model_versions: ClassVar[dict[str, str]] = {}
+        provenance: ClassVar[dict[str, object]] = {}
 
         def fingerprint(self) -> str:
             return "fp"
