@@ -352,6 +352,14 @@ report = parse_report(document)
 print(report.fingerprint(), report.allocations[0].evidence)
 ```
 
+## On-chain provenance
+
+`funding_optimizer/reporting/provenance.py` links report allocation lines to
+Stellar transaction hashes. `link_allocations(report, evidence)` returns an
+export with a validated 64-character hex hash per allocation, the report's
+fingerprint/model versions/provenance, and an explicit list of unlinked
+allocations. PII and secret keys are rejected at every nesting level.
+
 Reports describe recommendations only — the optimizer never signs or submits
 payouts.
 
