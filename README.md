@@ -352,6 +352,20 @@ report = parse_report(document)
 print(report.fingerprint(), report.allocations[0].evidence)
 ```
 
+## Standalone HTML report
+
+`funding_optimizer/reporting/html.py` renders a self-contained HTML impact
+report from a validated report document (#47). It includes budgets,
+allocation lines with on-chain hashes, assumptions, model versions and
+provenance, escapes all content and excludes PII/secret keys. No external
+assets or network calls are used.
+
+```python
+from funding_optimizer.reporting.html import render_html
+
+html = render_html(report, title="2026 Impact")
+```
+
 ## On-chain provenance
 
 `funding_optimizer/reporting/provenance.py` links report allocation lines to
