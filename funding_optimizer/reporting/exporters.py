@@ -71,6 +71,21 @@ def _validate(report: object) -> ReportLike:
     return report  # type: ignore[return-value]
 
 
+def _as_mapping(value: object) -> Mapping[str, object]:
+    """Accepts mappings and report value objects exposing ``as_dict()``."""
+    if isinstance(value, Mapping):
+        return value
+    as_dict = getattr(value, "as_dict", None)
+    if callable(as_dict):
+        result = as_dict()
+        if isinstance(result, Mapping):
+            return result
+    amounts = getattr(value, "amounts", None)
+    if isinstance(amounts, Mapping):
+        return amounts
+    raise ExportError(f"unsupported report value: {type(value).__name__}")
+
+
 def _safe_mapping(values: Mapping[str, object], label: str) -> dict[str, object]:
     result: dict[str, object] = {}
     for key, value in values.items():
@@ -95,16 +110,18 @@ def build_export_document(report: object) -> dict[str, object]:
 
     safe_lines: list[dict[str, object]] = []
     for index, raw in enumerate(allocations):
-        if not isinstance(raw, Mapping):
-            raise ExportError(f"allocations[{index}] must be a mapping")
-        evidence = raw.get("evidence", ())
+        try:
+            line = _as_mapping(raw)
+        except ExportError as exc:
+            raise ExportError(f"allocations[{index}]: {exc}") from exc
+        evidence = line.get("evidence", ())
         if not isinstance(evidence, Sequence) or isinstance(evidence, (str, bytes)):
             raise ExportError(f"allocations[{index}].evidence must be a sequence")
         safe_lines.append(
             {
-                "asset": raw.get("asset", ""),
-                "program": raw.get("program", ""),
-                "amount": raw.get("amount", 0),
+                "asset": line.get("asset", ""),
+                "program": line.get("program", ""),
+                "amount": line.get("amount", 0),
                 "evidence": list(evidence),
             }
         )
@@ -114,7 +131,7 @@ def build_export_document(report: object) -> dict[str, object]:
         "report_id": source.id,
         "schema_version": source.version,
         "fingerprint": source.fingerprint(),
-        "budgets": dict(source.budget),
+        "budgets": dict(_as_mapping(source.budget)),
         "allocations": safe_lines,
         "assumptions": _safe_mapping(source.assumptions, "assumptions"),
         "model_versions": dict(source.model_versions),
