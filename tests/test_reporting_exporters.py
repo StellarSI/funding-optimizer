@@ -75,10 +75,25 @@ def test_exports_reject_unsafe_reports() -> None:
     with pytest.raises(ExportError):
         export_csv("not-a-report")  # type: ignore[arg-type]
 
-    broken = report()
-    object.__setattr__(broken, "allocations", ("not-a-mapping",))
+    # A report whose as_dict() exposes a malformed allocation line must fail
+    # in the exporter with a clear error.
+    class BrokenReport:
+        id = "broken"
+        version = 1
+        budget = {}
+        allocations = ("not-a-mapping",)
+        assumptions = {}
+        model_versions = {}
+        provenance = {}
+
+        def fingerprint(self) -> str:
+            return "fp"
+
+        def as_dict(self) -> dict[str, object]:
+            return {"allocations": ("not-a-mapping",)}
+
     with pytest.raises(ExportError):
-        export_json(broken)
+        export_json(BrokenReport())
 
 
 def test_export_document_is_safe_for_nested_provenance() -> None:
