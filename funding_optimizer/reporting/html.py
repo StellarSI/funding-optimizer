@@ -66,7 +66,23 @@ def _validate(report: object) -> ReportLike:
     return report  # type: ignore[return-value]
 
 
-def _rows(values: Mapping[str, object], label: str) -> str:
+def _as_mapping(value: object) -> Mapping[str, object]:
+    """Accepts mappings and report value objects exposing ``as_dict()``."""
+    if isinstance(value, Mapping):
+        return value
+    as_dict = getattr(value, "as_dict", None)
+    if callable(as_dict):
+        result = as_dict()
+        if isinstance(result, Mapping):
+            return result
+    amounts = getattr(value, "amounts", None)
+    if isinstance(amounts, Mapping):
+        return amounts
+    raise HtmlExportError(f"unsupported report value: {type(value).__name__}")
+
+
+def _rows(value: object, label: str) -> str:
+    values = _as_mapping(value)
     parts: list[str] = []
     for key in sorted(values):
         name = str(key).strip()
@@ -85,12 +101,14 @@ def render_html(report: object, *, title: str | None = None) -> str:
 
     lines: list[str] = []
     for index, raw in enumerate(source.allocations):
-        if not isinstance(raw, Mapping):
-            raise HtmlExportError(f"allocations[{index}] must be a mapping")
-        asset = escape(str(raw.get("asset", "")))
-        program = escape(str(raw.get("program", "")))
-        amount = escape(str(raw.get("amount", 0)))
-        evidence = raw.get("evidence", ())
+        try:
+            line = _as_mapping(raw)
+        except HtmlExportError as exc:
+            raise HtmlExportError(f"allocations[{index}]: {exc}") from exc
+        asset = escape(str(line.get("asset", "")))
+        program = escape(str(line.get("program", "")))
+        amount = escape(str(line.get("amount", 0)))
+        evidence = line.get("evidence", ())
         if not isinstance(evidence, Sequence) or isinstance(evidence, (str, bytes)):
             raise HtmlExportError(f"allocations[{index}].evidence must be a sequence")
         hashes = ", ".join(escape(str(item)) for item in evidence) or "none"
