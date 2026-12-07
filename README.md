@@ -352,6 +352,20 @@ report = parse_report(document)
 print(report.fingerprint(), report.allocations[0].evidence)
 ```
 
+## Report exports
+
+`funding_optimizer/reporting/exporters.py` exports a validated impact report
+(#47) as deterministic JSON or CSV with stable column names and documented
+units. Provenance, model versions and assumptions are preserved; PII/secret
+keys are rejected. The base exporter is independent of HTML rendering.
+
+```python
+from funding_optimizer.reporting.exporters import export_csv, export_json
+
+json_text = export_json(report)
+csv_text = export_csv(report)
+```
+
 ## On-chain provenance
 
 `funding_optimizer/reporting/provenance.py` links report allocation lines to
