@@ -364,6 +364,18 @@ assets or network calls are used.
 from funding_optimizer.reporting.html import render_html
 
 html = render_html(report, title="2026 Impact")
+## Report exports
+
+`funding_optimizer/reporting/exporters.py` exports a validated impact report
+(#47) as deterministic JSON or CSV with stable column names and documented
+units. Provenance, model versions and assumptions are preserved; PII/secret
+keys are rejected. The base exporter is independent of HTML rendering.
+
+```python
+from funding_optimizer.reporting.exporters import export_csv, export_json
+
+json_text = export_json(report)
+csv_text = export_csv(report)
 ```
 
 ## On-chain provenance
