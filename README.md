@@ -365,6 +365,30 @@ from funding_optimizer.reporting.verify import build_manifest, verify_artifacts
 
 manifest = build_manifest(report, {"report.json": json_text})
 assert verify_artifacts(manifest, {"report.json": json_text})
+## Standalone HTML report
+
+`funding_optimizer/reporting/html.py` renders a self-contained HTML impact
+report from a validated report document (#47). It includes budgets,
+allocation lines with on-chain hashes, assumptions, model versions and
+provenance, escapes all content and excludes PII/secret keys. No external
+assets or network calls are used.
+
+```python
+from funding_optimizer.reporting.html import render_html
+
+html = render_html(report, title="2026 Impact")
+## Report exports
+
+`funding_optimizer/reporting/exporters.py` exports a validated impact report
+(#47) as deterministic JSON or CSV with stable column names and documented
+units. Provenance, model versions and assumptions are preserved; PII/secret
+keys are rejected. The base exporter is independent of HTML rendering.
+
+```python
+from funding_optimizer.reporting.exporters import export_csv, export_json
+
+json_text = export_json(report)
+csv_text = export_csv(report)
 ```
 
 ## On-chain provenance
