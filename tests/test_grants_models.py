@@ -29,7 +29,7 @@ def test_round_lifecycle_and_evidence() -> None:
     assert round_.state == "draft"
     round_.transition("open", datetime(2026, 1, 1, tzinfo=UTC))
     round_.add_application(application())
-    assert round_.opened_at == "2026-01-01T00:00:00.000Z"
+    assert round_.opened_at == "2026-01-01T00:00:00Z"
     round_.transition("scoring")
     round_.transition("decided")
     round_.transition("archived")
