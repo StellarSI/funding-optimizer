@@ -352,6 +352,19 @@ report = parse_report(document)
 print(report.fingerprint(), report.allocations[0].evidence)
 ```
 
+## Export verification
+
+`funding_optimizer/reporting/verify.py` builds a versioned verification
+manifest with SHA-256 checksums for exported artifacts, the report fingerprint
+and its provenance/model versions. `verify_artifacts()` confirms that the
+supplied files match the manifest and detects tampering or missing files.
+No private keys are used and nothing is signed or submitted on-chain.
+
+```python
+from funding_optimizer.reporting.verify import build_manifest, verify_artifacts
+
+manifest = build_manifest(report, {"report.json": json_text})
+assert verify_artifacts(manifest, {"report.json": json_text})
 ## Standalone HTML report
 
 `funding_optimizer/reporting/html.py` renders a self-contained HTML impact
