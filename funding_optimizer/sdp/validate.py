@@ -103,8 +103,9 @@ def validate_rows(rows: Sequence[Mapping[str, object]]) -> ValidationReport:
             errors.append(FieldError(index, "program_id", "must be a non-empty string"))
 
         if "asset_code" in row:
+            raw_asset = row.get("asset_code")
             try:
-                validate_asset_code(row.get("asset_code"))
+                validate_asset_code(raw_asset if isinstance(raw_asset, str) else "")
             except (TypeError, ValueError) as exc:
                 errors.append(FieldError(index, "asset_code", str(exc)))
 
