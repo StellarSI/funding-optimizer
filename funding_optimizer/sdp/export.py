@@ -70,7 +70,8 @@ def _normalize_row(raw: Mapping[str, object], index: int) -> dict[str, str | flo
         if forbidden in raw:
             raise SDPExportError(f"row {index} must not contain {forbidden!r}")
     try:
-        asset = validate_asset_code(raw.get("asset_code", ""))
+        raw_asset = raw.get("asset_code", "")
+        asset = validate_asset_code(raw_asset if isinstance(raw_asset, str) else "")
     except (TypeError, ValueError) as exc:
         raise SDPExportError(f"row {index}.asset_code: {exc}") from exc
     amount = raw.get("amount")
